@@ -4,7 +4,7 @@ A macOS menu bar app that cages Twitter / `x.com` with one click and forces you 
 
 ## Origin
 
-Built from this prompt:
+Built from this prompt with [Amp](https://ampcode.com) using Gemini 4 Neon:
 
 > dude, I need a fucking tool that stops me from opening twitter/x.com when I have it activated. I need a button in the menu bar that lets me block it. and then when I unblock it, it needs to make fun of me and it needs to be a fucking unskippable hassle. Like, I dont' want to block it for all eternity, but I need to stop cmd-tabbing to it. I need to focus on what my goals are for the day and get to those and not cmd-tab to twitter everytime I wait for an agent.
 
