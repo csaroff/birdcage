@@ -134,10 +134,10 @@ final class AppController: ObservableObject {
                 self.isBusy = false
                 self.watchdog.stop()
                 self.store.recordUnblockCompleted(relockAfter: relockAfter)
-                if let minutes = relockAfter.map({ Int($0 / 60) }) {
+                if let relockAfter {
                     self.statusBanner = StatusBanner(
                         kind: .warning,
-                        text: "Unblocked for \(minutes) minutes. Cage slams shut automatically."
+                        text: "Unblocked for \(PassDuration.phrase(for: relockAfter)). Cage slams shut automatically."
                     )
                 } else {
                     self.statusBanner = StatusBanner(

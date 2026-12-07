@@ -2,6 +2,22 @@ import AppKit
 import BirdcageCore
 import SwiftUI
 
+/// Esc closes the Walk of Shame window the same way the red close button does.
+final class GauntletWindow: NSWindow {
+    override func keyDown(with event: NSEvent) {
+        // 53 is Escape. Catch it here so the SwiftUI hosting view can't swallow it.
+        if event.keyCode == 53 {
+            close()
+            return
+        }
+        super.keyDown(with: event)
+    }
+
+    override func cancelOperation(_ sender: Any?) {
+        close()
+    }
+}
+
 @MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     private var statusItem: NSStatusItem!
@@ -126,8 +142,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
 
         controller.recordGauntletStarted()
 
-        let window = NSWindow(
-            contentRect: NSRect(x: 0, y: 0, width: 620, height: 620),
+        let window = GauntletWindow(
+            contentRect: NSRect(x: 0, y: 0, width: 540, height: 470),
             styleMask: [.titled, .closable],
             backing: .buffered,
             defer: false
@@ -141,7 +157,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         let view = UnblockGauntletView(controller: controller) { [weak self] in
             self?.closeGauntletWindow()
         }
-        window.contentViewController = NSHostingController(rootView: view)
+        let hosting = NSHostingController(rootView: view)
+        hosting.sizingOptions = [.preferredContentSize]
+        window.contentViewController = hosting
+        // The gauntlet lists goals that vary in number, so let the window follow the content.
+        let fitting = hosting.view.fittingSize
+        if fitting.width > 0 && fitting.height > 0 {
+            window.setContentSize(fitting)
+        }
 
         gauntletWindow = window
         window.makeKeyAndOrderFront(nil)

@@ -102,23 +102,36 @@ do {
     expect(visudo.terminationStatus == 0, "Generated sudoers line should pass visudo -cf")
 }
 
-// 3. MathChallenge
+// 3. PassDuration
+// The picker only offers timed passes, and each one has to land the relock timer
+// exactly where the button says it will.
 do {
-    struct SeededRNG: RandomNumberGenerator {
-        var state: UInt64
-        mutating func next() -> UInt64 {
-            state = state &* 6364136223846793005 &+ 1
-            return state
-        }
+    expect(PassDuration.allCases.map(\.minutes) == [1, 5, 15], "Pass picker should offer 1, 5 and 15 minutes")
+    expect(PassDuration.oneMinute.seconds == 60, "One-minute pass should be 60 seconds")
+    expect(PassDuration.fifteenMinutes.seconds == 900, "Fifteen-minute pass should be 900 seconds")
+
+    for duration in PassDuration.allCases {
+        let tmpDir = URL(fileURLWithPath: NSTemporaryDirectory()).appendingPathComponent("birdcage-pass-\(UUID().uuidString)")
+        let stateFile = tmpDir.appendingPathComponent("state.json")
+        defer { try? FileManager.default.removeItem(at: tmpDir) }
+
+        let store = StateStore(fileURL: stateFile)
+        let unblockedAt = Date(timeIntervalSince1970: 1_764_500_000)
+        store.recordBlockStarted(at: unblockedAt.addingTimeInterval(-300))
+        store.recordUnblockCompleted(relockAfter: duration.seconds, at: unblockedAt)
+
+        // The chosen pass is the only thing holding the cage open, so it has to
+        // survive a relaunch and point back at unblock time + pass length.
+        let reloaded = StateStore(fileURL: stateFile)
+        expect(reloaded.state.relockAt == unblockedAt.addingTimeInterval(duration.seconds),
+               "\(duration.minutes)-minute pass should relock \(duration.seconds)s after unblocking")
+        expect(reloaded.state.blockedSince == nil, "Unblocking should clear the blocked-since marker")
+        expect(duration.phrase == PassDuration.phrase(for: duration.seconds),
+               "Button phrase should match the banner phrase for \(duration.minutes) min")
     }
-    var rng = SeededRNG(state: 42)
-    for _ in 0..<25 {
-        let challenge = MathChallenge.generate(using: &rng)
-        expect(challenge.isCorrect("\(challenge.answer)"), "Exact answer should pass for \(challenge.prompt)")
-        expect(challenge.isCorrect("  \(challenge.answer) \n"), "Whitespace-padded answer should pass")
-        expect(!challenge.isCorrect("\(challenge.answer + 1)"), "Off-by-one should fail")
-        expect(!challenge.isCorrect("abc"), "Non-numeric input should fail")
-    }
+
+    expect(PassDuration.phrase(for: 60) == "1 minute", "Singular minute should not pluralize")
+    expect(PassDuration.phrase(for: 900) == "15 minutes", "Multiple minutes should pluralize")
 }
 
 // 4. StateStore persistence & stats

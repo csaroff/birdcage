@@ -1,6 +1,6 @@
 # Birdcage
 
-A macOS menu bar app that cages Twitter / `x.com` with one click and forces you through an unskippable, humiliating 5-stage Walk of Shame to unblock it.
+A macOS menu bar app that cages Twitter / `x.com` with one click. Unblocking is quick and humiliating; time back on X is handed out in small, auto-expiring passes.
 
 ## Origin
 
@@ -14,7 +14,7 @@ Built from this prompt with [Amp](https://ampcode.com) using Gemini 4 Neon:
 - **Active browser tab watchdog:** Watches running browsers (Chrome, Brave, Arc, Safari) and immediately redirects any open or newly opened X/Twitter tab to a local focus page (`http://127.0.0.1:48912/blocked`) displaying your goals for the day (with working checkboxes) and a roast.
 - **No sneaky exit:** While caged, `Quit` and `⌘Q` are disabled. Even if you force-kill the app, `/etc/hosts` stays blocked and Birdcage resumes in caged mode on relaunch.
 - **Optional 1-click root helper:** Installs a tiny hardcoded root script at `/usr/local/libexec/birdcage-hosts` with a narrow `/etc/sudoers.d/birdcage` rule (`block`, `unblock`, `status` only) so locking never asks for your password again.
-- **Daily goals & scoreboard:** Track today's goals right in the menu bar popover. They stare back at you on the blocked browser page and inside the unblock gauntlet.
+- **Daily goals & scoreboard:** Track today's goals right in the menu bar popover. They stare back at you on the blocked browser page and in the Walk of Shame.
 
 <p align="center">
   <img src="screenshots/popover-open.png" alt="Birdcage menu bar popover unlocked" width="320" />
@@ -23,34 +23,20 @@ Built from this prompt with [Amp](https://ampcode.com) using Gemini 4 Neon:
 
 ![Blocked browser tab focus page](screenshots/blocked-page.png)
 
-## The 5-Stage Walk of Shame
+## The Walk of Shame
 
-Every step has a big, inviting green **Never Mind — Back To Work** escape hatch. To actually unblock X, you have to survive all five stages:
+One screen, no mini-games. Unblocking is easy on purpose, because the cage is what does the work: every timed pass slams shut on its own.
 
-### Step 1: Confront Your Goals
-Shows how long you lasted, how many times you were caught peeking, your unfinished goals for the day, a roast, 4 pathetic excuses to pick from, and a 10-second mandatory timer that pauses if you switch away from the window.
+Opening **Unblock X (Walk of Shame)** shows how long you lasted, how many times you were caught peeking, a roast, and your unfinished goals for the day. Then you pick how much X you actually need:
 
-![Step 1 — Confront Your Goals](screenshots/gauntlet-stage1.png)
+| Pass | Behavior |
+| --- | --- |
+| **1 min** (green) | Auto-relocks after 60 seconds. |
+| **5 min** (orange) | Auto-relocks after 5 minutes. |
+| **15 min** (red) | Auto-relocks after 15 minutes. |
+| **No timer** (small link) | Stays open until you lock it yourself. |
 
-### Step 2: Type Your Confession
-Character-for-character humiliating confession. `⌘V`, Edit → Paste, right-click Paste, and drag-and-drop are all blocked and roast you if you try.
-
-![Step 2 — Type Your Confession](screenshots/gauntlet-stage2.png)
-
-### Step 3: Chase Your Dignity
-Catch a tiny red target button 5 times inside a box while it dodges your cursor.
-
-![Step 3 — Chase Your Dignity](screenshots/gauntlet-stage3.png)
-
-### Step 4: Wake Up Your Prefrontal Cortex
-Solve 3 two-step mental arithmetic problems in a row. Wrong answers roast you and replace the problem with a fresh one.
-
-![Step 4 — Wake Up Your Prefrontal Cortex](screenshots/gauntlet-stage4.png)
-
-### Step 5: The 15-Second Hold of Shame
-Press and hold for 15 unbroken seconds while staring at your unfinished goals and live roasts. Letting go or switching windows resets the bar to `0.0s`. Surviving unlocks either a **15-Minute Pass (auto-relocks)** with a live menu bar countdown or a **Full Unblock**.
-
-![Step 5 — The 15-Second Hold of Shame](screenshots/gauntlet-stage5.png)
+Timed passes show a live countdown in the menu bar and close the cage automatically when they run out — no second walk of shame required. The big green **Never Mind — Back To Work** button is always one click away.
 
 ## Build & Install
 
