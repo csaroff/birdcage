@@ -80,50 +80,30 @@ public final class BrowserWatchdog: @unchecked Sendable {
         onResult(WatchdogSweepResult(redirectedCount: totalRedirected, permissionDeniedBrowsers: denied))
     }
 
+    package static let appendTabRow = "set out to out & w & tab & t & tab & u & linefeed"
+
     private func sweepBrowser(
         _ browser: SupportedBrowser,
         redirectURL: String
     ) -> (redirected: Int, permissionDenied: Bool) {
-        let listScript: String
-        if browser.isSafari {
-            listScript = """
-            tell application "\(browser.name)"
-                set out to ""
-                repeat with w from 1 to (count of windows)
-                    try
-                        repeat with t from 1 to (count of tabs of window w)
-                            try
-                                set u to URL of tab t of window w
-                                if u is not missing value then
-                                    set out to out & w & tab & t & tab & u & linefeed
-                                end if
-                            end try
-                        end repeat
-                    end try
-                end repeat
-                return out
-            end tell
-            """
-        } else {
-            listScript = """
-            tell application "\(browser.name)"
-                set out to ""
-                repeat with w from 1 to (count of windows)
-                    try
-                        repeat with t from 1 to (count of tabs of window w)
-                            try
-                                set u to URL of tab t of window w
-                                if u is not missing value then
-                                    set out to out & w & tab & t & tab & u & linefeed
-                                end if
-                            end try
-                        end repeat
-                    end try
-                end repeat
-                return out
-            end tell
-            """
-        }
+        let listScript = """
+        tell application "\(browser.name)"
+            set out to ""
+            repeat with w from 1 to (count of windows)
+                try
+                    repeat with t from 1 to (count of tabs of window w)
+                        try
+                            set u to URL of tab t of window w
+                            if u is not missing value then
+                                \(Self.appendTabRow)
+                            end if
+                        end try
+                    end repeat
+                end try
+            end repeat
+            return out
+        end tell
+        """
 
         let (status, stdout, stderr) = runOsaScript(listScript)
         if status != 0 {

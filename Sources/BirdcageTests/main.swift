@@ -13,6 +13,26 @@ func expect(_ condition: Bool, _ message: String, file: String = #fileID, line: 
     }
 }
 
+// When a pass expires, the watchdog needs the window and tab of an already-open X page.
+do {
+    // Load browser terminology without launching Safari or inspecting anyone's tabs.
+    let script = """
+    using terms from application "Safari"
+        set out to ""
+        set w to 2
+        set t to 3
+        set u to "https://x.com/home"
+        \(BrowserWatchdog.appendTabRow)
+        return out
+    end using terms from
+    """
+    var error: NSDictionary?
+    let row = NSAppleScript(source: script)?.executeAndReturnError(&error).stringValue
+
+    // A browser defines “tab” as a class, which can silently corrupt the separators.
+    expect(row == "2\t3\thttps://x.com/home\n", "Expected tab-separated browser row, got \(String(reflecting: row)), error: \(String(describing: error))")
+}
+
 // 1. URLMatcher
 do {
     let blocked = [
