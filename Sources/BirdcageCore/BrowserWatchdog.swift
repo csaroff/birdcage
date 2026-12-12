@@ -10,14 +10,13 @@ public final class BrowserWatchdog: @unchecked Sendable {
     private struct SupportedBrowser {
         let name: String
         let bundleIdentifier: String
-        let isSafari: Bool
     }
 
     private static let browsers: [SupportedBrowser] = [
-        SupportedBrowser(name: "Google Chrome", bundleIdentifier: "com.google.Chrome", isSafari: false),
-        SupportedBrowser(name: "Brave Browser", bundleIdentifier: "com.brave.Browser", isSafari: false),
-        SupportedBrowser(name: "Arc", bundleIdentifier: "company.thebrowser.Browser", isSafari: false),
-        SupportedBrowser(name: "Safari", bundleIdentifier: "com.apple.Safari", isSafari: true),
+        SupportedBrowser(name: "Google Chrome", bundleIdentifier: "com.google.Chrome"),
+        SupportedBrowser(name: "Brave Browser", bundleIdentifier: "com.brave.Browser"),
+        SupportedBrowser(name: "Arc", bundleIdentifier: "company.thebrowser.Browser"),
+        SupportedBrowser(name: "Safari", bundleIdentifier: "com.apple.Safari"),
     ]
 
     private let queue = DispatchQueue(label: "com.mrnugget.Birdcage.BrowserWatchdog", qos: .utility)
@@ -80,7 +79,7 @@ public final class BrowserWatchdog: @unchecked Sendable {
         onResult(WatchdogSweepResult(redirectedCount: totalRedirected, permissionDeniedBrowsers: denied))
     }
 
-    package static let appendTabRow = "set out to out & w & tab & t & tab & u & linefeed"
+    package static let appendTabRow = #"set out to out & w & "\t" & t & "\t" & u & linefeed"#
 
     private func sweepBrowser(
         _ browser: SupportedBrowser,
